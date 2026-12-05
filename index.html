@@ -59,6 +59,7 @@ let products=[];
 let cart=JSON.parse(localStorage.getItem("jpCart2")||"{}"),country="BD",category="All";
 let adminUser=null;
 const fmt=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-BD");
+const finalPrice=p=>Math.round(Number(p.bd||0)*(100-(Number(p.discount_percent)||0))/100);
 function productFromDb(p){return {...p,id:p.id,name:p.name,cat:p.category||"Lifestyle",bd:Number(p.price)||0,my:0,img:p.image_url||"",tag:p.tag||"JP PICK",stock:Number(p.stock)||0,discount_percent:Number(p.discount_percent)||0,is_active:p.is_active!==false}}
 async function loadProducts(){
   const box=document.getElementById("products");
@@ -74,9 +75,9 @@ function setProductImage(id,index){productImageIndex[id]=index;render()}
 let productImageIndex={};
 function render(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("products").innerHTML=products.filter(p=>p.is_active!==false&&(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q)).map(p=>{const imgs=getProductImages(p),idx=Math.min(productImageIndex[p.id]||0,Math.max(0,imgs.length-1));return `<article class="product"><div class="photo">${imgs.length?imgs.map((url,i)=>`<img src="${url}" alt="${p.name}" loading="lazy" style="display:${i===idx?"block":"none"}">`).join(""):'<div class="empty">ছবি নেই</div>'}${imgs.length>1?`<button aria-label="আগের ছবি" onclick="setProductImage(${p.id},(${idx}+${imgs.length}-1)%${imgs.length})" style="position:absolute;left:8px;top:46%;border:0;border-radius:50%;background:#fffE;color:#b9125b;width:30px;height:30px">‹</button><button aria-label="পরের ছবি" onclick="setProductImage(${p.id},(${idx}+1)%${imgs.length})" style="position:absolute;right:8px;top:46%;border:0;border-radius:50%;background:#fffE;color:#b9125b;width:30px;height:30px">›</button><span style="position:absolute;bottom:8px;right:9px;background:#fffE;color:#8e174e;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800">${idx+1}/${imgs.length}</span>`:""}<span class="tag">${p.tag||"JP PICK"}</span></div><div class="info"><div class="cat">${p.cat}</div><h3>${p.name}</h3><div class="pricebar"><span class="price">${fmt(Math.round(p.bd*(100-p.discount_percent)/100))}${p.discount_percent?` <small style="color:#9b8994;text-decoration:line-through;font-size:11px">${fmt(p.bd)}</small>`:""}<small style="display:block;color:#9b8994;font-size:10px">${p.stock>0?"স্টক: "+p.stock:"স্টক নেই"} ${p.brand?" · "+p.brand:""}</small></span><button class="add" ${p.stock<=0?"disabled":""} onclick="add(${p.id})">+</button></div></div></article>`}).join("")||'<p class="empty">এখনো কোনো পণ্য যোগ করা হয়নি। শিগগিরই নতুন পণ্য আসছে।</p>'}
 function saveCart(){localStorage.setItem("jpCart2",JSON.stringify(cart));document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
-function add(id){cart[id]=(cart[id]||0)+1;saveCart();openCart()}
+function add(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;if((cart[id]||0)>=p.stock)return alert("দুঃখিত, এই পণ্যের পর্যাপ্ত স্টক নেই।");cart[id]=(cart[id]||0)+1;saveCart();openCart()}
 function openCart(){document.getElementById("cartOverlay").style.display="block";renderCart()}function closeCart(){document.getElementById("cartOverlay").style.display="none"}
-function renderCart(){let rows=products.filter(p=>cart[p.id]);document.getElementById("cartItems").innerHTML=rows.length?rows.map(p=>`<div class="cartitem"><img src="${p.img}"><div style="flex:1"><h4>${p.name}</h4><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="changeQty(${p.id},1)">+</button><b style="margin-left:auto">${fmt(p.bd*cart[p.id])}</b></div></div></div>`).join(""):'<div class="empty">আপনার ব্যাগ এখনো খালি।</div>';let total=rows.reduce((s,p)=>s+p.bd*cart[p.id],0);document.getElementById("total").textContent=fmt(total)}
+function renderCart(){let rows=products.filter(p=>cart[p.id]);document.getElementById("cartItems").innerHTML=rows.length?rows.map(p=>`<div class="cartitem"><img src="${p.img}"><div style="flex:1"><h4>${p.name}</h4><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="changeQty(${p.id},1)">+</button><b style="margin-left:auto">${fmt(p.bd*cart[p.id])}</b></div></div></div>`).join(""):'<div class="empty">আপনার ব্যাগ এখনো খালি।</div>';let total=rows.reduce((s,p)=>s+finalPrice(p)*cart[p.id],0);document.getElementById("total").textContent=fmt(total)}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart()}
 async function sendOrder(){
   let rows=products.filter(p=>cart[p.id]);
@@ -86,15 +87,15 @@ async function sendOrder(){
   let name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim(),addr=document.getElementById("buyerAddress").value.trim();
   if(!name||!phone||!addr)return alert("নাম, ফোন ও ঠিকানা পূরণ করুন।");
   let area=document.getElementById("buyerArea").value.trim();
-  let total=rows.reduce((sum,p)=>sum+p.bd*cart[p.id],0);
-  let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:p.bd,quantity:cart[p.id],line_total:p.bd*cart[p.id]}));
+  let total=rows.reduce((sum,p)=>sum+finalPrice(p)*cart[p.id],0);
+  let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:finalPrice(p),quantity:cart[p.id],line_total:finalPrice(p)*cart[p.id]}));
   const {data:order,error}=await db.from("orders").insert({
     customer_name:name,phone,address:addr,area:area||null,payment_method:method,
     payment_reference:tx||null,items,subtotal:total,delivery_fee:0,total,
     status:"Pending",payment_status:method==="COD"?"Pending":"Unverified"
   }).select("id").single();
   if(error){console.error(error);return alert("অর্ডার সংরক্ষণ হয়নি: "+error.message+"। আবার চেষ্টা করুন।");}
-  let lines=rows.map(p=>`${p.name} x ${cart[p.id]} = BDT ${p.bd*cart[p.id]}`).join("\n");
+  let lines=rows.map(p=>`${p.name} x ${cart[p.id]} = BDT ${finalPrice(p)*cart[p.id]}`).join("\n");
   let msg=`JP.com ORDER #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nCountry: Bangladesh\nAddress: ${addr}\nArea: ${area}\nPayment: ${method}\nSend Money number: +8801889264604 (bKash/Nagad)\nTransaction ID: ${tx||"Cash on Delivery"}\n\n${lines}\n\nTotal: BDT ${total}\nPlease confirm this order.`;
   cart={};saveCart();closeCart();
   alert("অর্ডার সফলভাবে জমা হয়েছে! আপনার Order ID: JP-"+order.id);
