@@ -51,7 +51,7 @@ footer{background:linear-gradient(115deg,#99134f,#d91d73);color:white;padding:42
 <div class="modal" id="trackModal"><div class="panel"><div class="paneltop"><h2>অর্ডার ট্র্যাকিং</h2><button class="close" onclick="closeModal('trackModal')">×</button></div><p>আপনার অর্ডার নম্বর WhatsApp-এ পাঠিয়ে বিক্রেতার কাছ থেকে আপডেট নিন।</p><div class="field"><label>অর্ডার নম্বর</label><input id="trackId" placeholder="যেমন JP-2026-001"></div><button class="full" onclick="trackWhatsApp()">WhatsApp-এ ট্র্যাকিং জানতে চান</button><p class="muted">স্বয়ংক্রিয় ট্র্যাকিং চালু করতে ব্যাকএন্ড ও কুরিয়ার API প্রয়োজন।</p></div></div>
 <script>
 const WA="601163906458";
-const SUPABASE_URL="https://rcnvigmqlzhhvxqqhbfn.supabase.co";
+const SUPABASE_URL="https://lnygxrtkebllstvsfpab.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_uzmNHWIyiGtX6UOxlDiCfQ_3St9qKv9";
 const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const seed=[];
