@@ -58,7 +58,9 @@ const seed=[];
 let products=[];
 let cart=JSON.parse(localStorage.getItem("jpCart2")||"{}"),country="BD",category="All";
 let adminUser=null;
-const categoryLabels={KidsDress:"বাচ্চাদের ড্রেস",KidsShoes:"বাচ্চাদের জুতা",Toys:"খেলনা",WomenDress:"মেয়েদের ড্রেস",WomenShoes:"মেয়েদের জুতা",MenDress:"ছেলেদের ড্রেস",MenShoes:"ছেলেদের জুতা",Beauty:"মেয়েদের সাজগোজ",Sports:"খেলাধুলার জিনিস",Food:"খাবার",Home:"ঘরের জিনিস",Adult18:"১৮+ পণ্য",Fashion:"অন্যান্য ফ্যাশন",Accessories:"অ্যাকসেসরিজ",Lifestyle:"লাইফস্টাইল"};\nconst categoryName=c=>categoryLabels[c]||c||"অন্যান্য";\nconst fmt=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-BD");
+const categoryLabels={KidsDress:"বাচ্চাদের ড্রেস",KidsShoes:"বাচ্চাদের জুতা",Toys:"খেলনা",WomenDress:"মেয়েদের ড্রেস",WomenShoes:"মেয়েদের জুতা",MenDress:"ছেলেদের ড্রেস",MenShoes:"ছেলেদের জুতা",Beauty:"মেয়েদের সাজগোজ",Sports:"খেলাধুলার জিনিস",Food:"খাবার",Home:"ঘরের জিনিস",Adult18:"১৮+ পণ্য",Fashion:"অন্যান্য ফ্যাশন",Accessories:"অ্যাকসেসরিজ",Lifestyle:"লাইফস্টাইল"};
+const categoryName=c=>categoryLabels[c]||c||"অন্যান্য";
+const fmt=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-BD");
 const finalPrice=p=>Math.round(Number(p.bd||0)*(100-(Number(p.discount_percent)||0))/100);
 function productFromDb(p){return {...p,id:p.id,name:p.name,cat:p.category||"Lifestyle",bd:Number(p.price)||0,my:0,img:p.image_url||"",tag:p.tag||"JP PICK",stock:Number(p.stock)||0,discount_percent:Number(p.discount_percent)||0,is_active:p.is_active!==false}}
 async function loadProducts(){
