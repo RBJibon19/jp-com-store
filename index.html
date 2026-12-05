@@ -141,13 +141,24 @@ function showAdminLogin(message=""){
   document.getElementById("adminContent").innerHTML=`<h3>অ্যাডমিন লগইন</h3><p class="muted">আপনার Supabase Auth-এ তৈরি করা Admin Gmail ও password ব্যবহার করুন।</p>${message?`<p style="color:#be185d">${message}</p>`:""}<div class="field"><label>Admin Gmail</label><input id="adminEmail" type="email" autocomplete="username" placeholder="আপনার Gmail"></div><div class="field"><label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin password"></div><button class="full" onclick="adminLogin()">লগইন করুন</button>`;
 }
 async function adminLogin(){
-  const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
-  if(!email||!password)return alert("Gmail ও password লিখুন।");
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error){showAdminLogin("লগইন হয়নি। Gmail ও password আবার পরীক্ষা করুন।");return}
-  const {data:allowed,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
-  if(roleError||!allowed){await db.auth.signOut();showAdminLogin("এই অ্যাকাউন্টে Admin অনুমতি নেই।");return}
-  adminUser=data.user;adminTab("products");
+  const email=document.getElementById("adminEmail")?.value.trim();
+  const password=document.getElementById("adminPassword")?.value;
+  if(!email||!password){alert("Gmail ও password লিখুন।");return}
+  const box=document.getElementById("adminContent");
+  const loginButton=box.querySelector("button.full");
+  if(loginButton){loginButton.disabled=true;loginButton.textContent="লগইন হচ্ছে..."}
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error){showAdminLogin("লগইন হয়নি: "+error.message);return}
+    const {data:allowed,error:roleError}=await db.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
+    if(roleError||!allowed){await db.auth.signOut();showAdminLogin("এই অ্যাকাউন্টে Admin অনুমতি নেই।");return}
+    adminUser=data.user;adminTab("products");
+  }catch(err){
+    console.error("Admin login error:",err);
+    showAdminLogin("সংযোগে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।");
+  }finally{
+    const b=box.querySelector("button.full");if(b){b.disabled=false;b.textContent="লগইন করুন"}
+  }
 }
 async function adminLogout(){await db.auth.signOut();adminUser=null;showAdminLogin("আপনি লগআউট করেছেন।")}
 function adminTab(which,btn){
