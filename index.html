@@ -69,7 +69,10 @@ async function loadProducts(){
   render();
 }
 function setCountry(c){country="BD";render();renderCart()}
-function render(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("products").innerHTML=products.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q)).map(p=>`<article class="product"><div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="tag">${p.tag||"JP PICK"}</span></div><div class="info"><div class="cat">${p.cat}</div><h3>${p.name}</h3><div class="pricebar"><span class="price">${fmt(p.bd)}</span><button class="add" onclick="add(${p.id})">+</button></div></div></article>`).join("")||'<p class="empty">এখনো কোনো পণ্য যোগ করা হয়নি। শিগগিরই নতুন পণ্য আসছে।</p>'}
+function getProductImages(p){try{const v=JSON.parse(p.img||"");if(Array.isArray(v)&&v.length)return v.filter(Boolean)}catch(e){}return p.img?[p.img]:[]}
+function setProductImage(id,index){productImageIndex[id]=index;render()}
+let productImageIndex={};
+function render(){let q=document.getElementById("search").value.toLowerCase();document.getElementById("products").innerHTML=products.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q)).map(p=>{const imgs=getProductImages(p),idx=Math.min(productImageIndex[p.id]||0,Math.max(0,imgs.length-1));return `<article class="product"><div class="photo">${imgs.length?imgs.map((url,i)=>`<img src="${url}" alt="${p.name}" loading="lazy" style="display:${i===idx?"block":"none"}">`).join(""):'<div class="empty">ছবি নেই</div>'}${imgs.length>1?`<button aria-label="আগের ছবি" onclick="setProductImage(${p.id},(${idx}+${imgs.length}-1)%${imgs.length})" style="position:absolute;left:8px;top:46%;border:0;border-radius:50%;background:#fffE;color:#b9125b;width:30px;height:30px">‹</button><button aria-label="পরের ছবি" onclick="setProductImage(${p.id},(${idx}+1)%${imgs.length})" style="position:absolute;right:8px;top:46%;border:0;border-radius:50%;background:#fffE;color:#b9125b;width:30px;height:30px">›</button><span style="position:absolute;bottom:8px;right:9px;background:#fffE;color:#8e174e;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:800">${idx+1}/${imgs.length}</span>`:""}<span class="tag">${p.tag||"JP PICK"}</span></div><div class="info"><div class="cat">${p.cat}</div><h3>${p.name}</h3><div class="pricebar"><span class="price">${fmt(p.bd)}</span><button class="add" onclick="add(${p.id})">+</button></div></div></article>`}).join("")||'<p class="empty">এখনো কোনো পণ্য যোগ করা হয়নি। শিগগিরই নতুন পণ্য আসছে।</p>'}
 function saveCart(){localStorage.setItem("jpCart2",JSON.stringify(cart));document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
 function add(id){cart[id]=(cart[id]||0)+1;saveCart();openCart()}
 function openCart(){document.getElementById("cartOverlay").style.display="block";renderCart()}function closeCart(){document.getElementById("cartOverlay").style.display="none"}
@@ -134,7 +137,7 @@ function adminTab(which,btn){
   const box=document.getElementById("adminContent");
   box.innerHTML=`<div class="tabs"><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
   if(which==="orders"){box.innerHTML+='<div id="adminOrders"><p class="muted">অর্ডার লোড হচ্ছে...</p></div>';loadAdminOrders();return}
-  box.innerHTML+=`<h3>নতুন পণ্য যোগ করুন</h3><div class="field"><label>পণ্যের নাম</label><input id="pname" placeholder="Product name"></div><div class="field"><label>ক্যাটাগরি</label><select id="pcat"><option>Fashion</option><option>Accessories</option><option>Lifestyle</option></select></div><div class="field"><label>বাংলাদেশি দাম (BDT)</label><input id="pbd" type="number" min="0"></div><div class="field"><label>পণ্যের বিবরণ</label><textarea id="pdesc" rows="3" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></div><div class="field"><label>পণ্যের ছবি (মোবাইল Gallery থেকে)</label><input id="pimg" type="file" accept="image/*"></div><p class="muted">JPG, PNG বা WEBP · সর্বোচ্চ 5 MB</p><button class="full" onclick="addProduct()">পণ্য সংরক্ষণ করুন</button><h3 style="margin-top:25px">বর্তমান পণ্য</h3><div>${products.map(p=>`<div class="adminrow"><span>${p.name} · ৳${p.bd}</span><button onclick="deleteProduct(${p.id})">ডিলিট</button></div>`).join("")||'<p class="muted">এখনো কোনো পণ্য নেই।</p>'}</div>`;
+  box.innerHTML+=`<h3>নতুন পণ্য যোগ করুন</h3><div class="field"><label>পণ্যের নাম</label><input id="pname" placeholder="Product name"></div><div class="field"><label>ক্যাটাগরি</label><select id="pcat"><option>Fashion</option><option>Accessories</option><option>Lifestyle</option></select></div><div class="field"><label>বাংলাদেশি দাম (BDT)</label><input id="pbd" type="number" min="0"></div><div class="field"><label>পণ্যের বিবরণ</label><textarea id="pdesc" rows="3" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></div><div class="field"><label>পণ্যের ছবি (মোবাইল Gallery থেকে)</label><input id="pimg" type="file" accept="image/*" multiple></div><p class="muted">একটি পণ্যের জন্য সর্বোচ্চ ৬টি ছবি · JPG, PNG বা WEBP · প্রতিটি সর্বোচ্চ 5 MB</p><button class="full" onclick="addProduct()">পণ্য সংরক্ষণ করুন</button><h3 style="margin-top:25px">বর্তমান পণ্য</h3><div>${products.map(p=>`<div class="adminrow"><span>${p.name} · ৳${p.bd}</span><button onclick="deleteProduct(${p.id})">ডিলিট</button></div>`).join("")||'<p class="muted">এখনো কোনো পণ্য নেই।</p>'}</div>`;
 }
 function escHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadAdminOrders(){
@@ -164,26 +167,34 @@ async function updateOrder(id){
 async function addProduct(){
   const name=document.getElementById("pname").value.trim();
   const bd=Number(document.getElementById("pbd").value);
-  const file=document.getElementById("pimg").files?.[0];
+  const files=Array.from(document.getElementById("pimg").files||[]);
   const cat=document.getElementById("pcat").value;
   const description=document.getElementById("pdesc").value.trim();
-  if(!name||bd<=0||!file)return alert("পণ্যের নাম, সঠিক দাম এবং ছবি নির্বাচন করুন।");
-  if(!file.type.startsWith("image/"))return alert("শুধু ছবির ফাইল নির্বাচন করুন।");
-  if(file.size>5*1024*1024)return alert("ছবির সাইজ 5 MB-এর কম হতে হবে।");
+  if(!name||bd<=0||!files.length)return alert("পণ্যের নাম, সঠিক দাম এবং অন্তত একটি ছবি নির্বাচন করুন।");
+  if(files.length>6)return alert("একটি পণ্যের জন্য সর্বোচ্চ ৬টি ছবি নির্বাচন করুন।");
+  if(files.some(file=>!file.type.startsWith("image/")))return alert("শুধু ছবির ফাইল নির্বাচন করুন।");
+  if(files.some(file=>file.size>5*1024*1024))return alert("প্রতিটি ছবির সাইজ 5 MB-এর কম হতে হবে।");
   const button=document.querySelector("#adminContent button.full");
   if(button){button.disabled=true;button.textContent="ছবি আপলোড হচ্ছে...";}
+  const uploadedPaths=[];
   try{
-    const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-    const path=adminUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-    const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});
-    if(uploadError)throw uploadError;
-    const {data:publicData}=db.storage.from("product-images").getPublicUrl(path);
-    const img=publicData.publicUrl;
-    const {data,error}=await db.from("products").insert({name,description,category:cat,price:bd,image_url:img}).select().single();
-    if(error){await db.storage.from("product-images").remove([path]);throw error;}
+    const imageUrls=[];
+    for(let i=0;i<files.length;i++){
+      const file=files[i];
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=adminUser.id+"/"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2)+"."+ext;
+      const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});
+      if(uploadError)throw uploadError;
+      uploadedPaths.push(path);
+      const {data:publicData}=db.storage.from("product-images").getPublicUrl(path);
+      imageUrls.push(publicData.publicUrl);
+    }
+    const {data,error}=await db.from("products").insert({name,description,category:cat,price:bd,image_url:JSON.stringify(imageUrls)}).select().single();
+    if(error)throw error;
     products.unshift(productFromDb(data));render();adminTab("products");
-    alert("পণ্য ও ছবি সফলভাবে সংরক্ষণ হয়েছে।");
+    alert("পণ্য ও "+imageUrls.length+"টি ছবি সফলভাবে সংরক্ষণ হয়েছে।");
   }catch(error){
+    if(uploadedPaths.length)await db.storage.from("product-images").remove(uploadedPaths);
     console.error("Product image upload error:",error);
     alert("পণ্য সংরক্ষণ হয়নি: "+(error.message||"অজানা সমস্যা"));
     if(button){button.disabled=false;button.textContent="পণ্য সংরক্ষণ করুন";}
