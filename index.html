@@ -106,8 +106,28 @@ function add(id){cart[id]=(cart[id]||0)+1;saveCart();openCart()}
 function openCart(){document.getElementById("cartOverlay").style.display="block";renderCart()}function closeCart(){document.getElementById("cartOverlay").style.display="none"}
 function renderCart(){let rows=products.filter(p=>cart[p.id]);document.getElementById("cartItems").innerHTML=rows.length?rows.map(p=>`<div class="cartitem"><img src="${p.img}"><div style="flex:1"><h4>${p.name}</h4><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="changeQty(${p.id},1)">+</button><b style="margin-left:auto">${fmt(p.bd*cart[p.id])}</b></div></div></div>`).join(""):'<div class="empty">আপনার ব্যাগ এখনো খালি।</div>';let total=rows.reduce((s,p)=>s+p.bd*cart[p.id],0);document.getElementById("total").textContent=fmt(total)}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart()}
-function sendOrder(){let rows=products.filter(p=>cart[p.id]);if(!rows.length)return alert("কার্টে পণ্য যোগ করুন।");let method=document.getElementById("payment").value,tx=document.getElementById("transactionId").value.trim();if(method!=="COD"&&!tx)return alert("বিকাশ/নগদ পেমেন্টের Transaction ID লিখুন।");let name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim(),addr=document.getElementById("buyerAddress").value.trim();if(!name||!phone||!addr)return alert("নাম, ফোন ও ঠিকানা পূরণ করুন।");let area=document.getElementById("buyerArea").value.trim();let total=rows.reduce((s,p)=>s+p.bd*cart[p.id],0);let lines=rows.map(p=>`${p.name} x ${cart[p.id]} = BDT ${p.bd*cart[p.id]}`).join("\n");let msg=`JP.com ORDER REQUEST\nCustomer: ${name}\nPhone: ${phone}\nCountry: Bangladesh\nAddress: ${addr}\nArea: ${area}\nPayment: ${document.getElementById("payment").value}\nSend Money number: +8801889264604 (bKash/Nagad)\nTransaction ID: ${document.getElementById("transactionId")?.value.trim()||"পরে জানাব"}\n\n${lines}\n\nTotal: BDT ${total}\nPlease confirm availability and delivery charge.`;window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank")}
-function openTrack(){document.getElementById("trackModal").style.display="block"}function trackWhatsApp(){let id=document.getElementById("trackId").value.trim();if(!id)return alert("অর্ডার নম্বর লিখুন");window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hello JP.com, please update my order status. Order ID: "+id),"_blank")}
+async function sendOrder(){
+  let rows=products.filter(p=>cart[p.id]);
+  if(!rows.length)return alert("কার্টে পণ্য যোগ করুন।");
+  let method=document.getElementById("payment").value,tx=document.getElementById("transactionId").value.trim();
+  if(method!=="COD"&&!tx)return alert("বিকাশ/নগদ পেমেন্টের Transaction ID লিখুন।");
+  let name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim(),addr=document.getElementById("buyerAddress").value.trim();
+  if(!name||!phone||!addr)return alert("নাম, ফোন ও ঠিকানা পূরণ করুন।");
+  let area=document.getElementById("buyerArea").value.trim();
+  let total=rows.reduce((sum,p)=>sum+p.bd*cart[p.id],0);
+  let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:p.bd,quantity:cart[p.id],line_total:p.bd*cart[p.id]}));
+  const {data:order,error}=await db.from("orders").insert({
+    customer_name:name,phone,address:addr,area:area||null,payment_method:method,
+    payment_reference:tx||null,items,subtotal:total,delivery_fee:0,total,
+    status:"Pending",payment_status:method==="COD"?"Pending":"Unverified"
+  }).select("id").single();
+  if(error){console.error(error);return alert("অর্ডার সংরক্ষণ হয়নি: "+error.message+"। আবার চেষ্টা করুন।");}
+  let lines=rows.map(p=>`${p.name} x ${cart[p.id]} = BDT ${p.bd*cart[p.id]}`).join("\n");
+  let msg=`JP.com ORDER #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nCountry: Bangladesh\nAddress: ${addr}\nArea: ${area}\nPayment: ${method}\nSend Money number: +8801889264604 (bKash/Nagad)\nTransaction ID: ${tx||"Cash on Delivery"}\n\n${lines}\n\nTotal: BDT ${total}\nPlease confirm this order.`;
+  cart={};saveCart();closeCart();
+  alert("অর্ডার সফলভাবে জমা হয়েছে! আপনার Order ID: JP-"+order.id);
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+}function openTrack(){document.getElementById("trackModal").style.display="block"}function trackWhatsApp(){let id=document.getElementById("trackId").value.trim();if(!id)return alert("অর্ডার নম্বর লিখুন");window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hello JP.com, please update my order status. Order ID: "+id),"_blank")}
 function closeModal(id){document.getElementById(id).style.display="none"}
 async function openAdmin(){
   document.getElementById("adminModal").style.display="block";
@@ -133,8 +153,33 @@ async function adminLogout(){await db.auth.signOut();adminUser=null;showAdminLog
 function adminTab(which,btn){
   const box=document.getElementById("adminContent");
   box.innerHTML=`<div class="tabs"><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
-  if(which==="orders"){box.innerHTML+='<p class="muted">অর্ডার তালিকা চালু করতে পরের ধাপে orders ও order_items টেবিল তৈরি করব। আপাতত অর্ডার WhatsApp-এ পাঠানো যাবে।</p>';return}
+  if(which==="orders"){box.innerHTML+='<div id="adminOrders"><p class="muted">অর্ডার লোড হচ্ছে...</p></div>';loadAdminOrders();return}
   box.innerHTML+=`<h3>নতুন পণ্য যোগ করুন</h3><div class="field"><label>পণ্যের নাম</label><input id="pname" placeholder="Product name"></div><div class="field"><label>ক্যাটাগরি</label><select id="pcat"><option>Fashion</option><option>Accessories</option><option>Lifestyle</option></select></div><div class="field"><label>বাংলাদেশি দাম (BDT)</label><input id="pbd" type="number" min="0"></div><div class="field"><label>পণ্যের বিবরণ</label><textarea id="pdesc" rows="3" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></div><div class="field"><label>ছবির URL</label><input id="pimg" placeholder="https://..."></div><button class="full" onclick="addProduct()">পণ্য সংরক্ষণ করুন</button><h3 style="margin-top:25px">বর্তমান পণ্য</h3><div>${products.map(p=>`<div class="adminrow"><span>${p.name} · ৳${p.bd}</span><button onclick="deleteProduct(${p.id})">ডিলিট</button></div>`).join("")||'<p class="muted">এখনো কোনো পণ্য নেই।</p>'}</div>`;
+}
+function escHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadAdminOrders(){
+  const host=document.getElementById("adminOrders");if(!host)return;
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error){host.innerHTML='<p class="muted">অর্ডার লোড হয়নি: '+escHtml(error.message)+'</p>';return}
+  if(!data?.length){host.innerHTML='<p class="muted">এখনো কোনো অর্ডার আসেনি।</p>';return}
+  host.innerHTML=data.map(o=>`<article class="adminrow" style="display:block;padding:14px;margin:12px 0">
+    <b>Order #JP-${escHtml(o.id)}</b> · ${escHtml(new Date(o.created_at).toLocaleString("bn-BD"))}
+    <p><b>${escHtml(o.customer_name)}</b> · ${escHtml(o.phone)}<br>${escHtml(o.address)} · ${escHtml(o.area||"")}</p>
+    <p>পেমেন্ট: ${escHtml(o.payment_method)} · TxID: ${escHtml(o.payment_reference||"নেই")}<br>মোট: <b>${fmt(o.total)}</b> · পেমেন্ট অবস্থা: ${escHtml(o.payment_status)}</p>
+    <p>${(Array.isArray(o.items)?o.items:[]).map(i=>escHtml(i.product_name)+" × "+escHtml(i.quantity)+" = "+fmt(i.line_total)).join("<br>")}</p>
+    <label>অর্ডারের অবস্থা</label>
+    <select id="order-status-${escHtml(o.id)}"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Processing"?"selected":""}>Processing</option><option ${o.status==="Shipped"?"selected":""}>Shipped</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select>
+    <label>পেমেন্ট যাচাই</label>
+    <select id="payment-status-${escHtml(o.id)}"><option ${o.payment_status==="Unverified"?"selected":""}>Unverified</option><option ${o.payment_status==="Pending"?"selected":""}>Pending</option><option ${o.payment_status==="Paid"?"selected":""}>Paid</option><option ${o.payment_status==="Failed"?"selected":""}>Failed</option></select>
+    <button class="full" style="margin-top:8px" onclick="updateOrder(${Number(o.id)})">আপডেট সংরক্ষণ</button>
+  </article>`).join("");
+}
+async function updateOrder(id){
+  const status=document.getElementById("order-status-"+id).value;
+  const payment_status=document.getElementById("payment-status-"+id).value;
+  const {error}=await db.from("orders").update({status,payment_status}).eq("id",id);
+  if(error)return alert("আপডেট হয়নি: "+error.message);
+  alert("অর্ডার আপডেট হয়েছে।");loadAdminOrders();
 }
 async function addProduct(){
   let name=document.getElementById("pname").value.trim(),bd=Number(document.getElementById("pbd").value),img=document.getElementById("pimg").value.trim(),cat=document.getElementById("pcat").value,description=document.getElementById("pdesc").value.trim();
