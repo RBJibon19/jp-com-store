@@ -167,6 +167,19 @@ body{background:#fff;color:var(--ink)}
  .info{padding:9px}.info h3{font-size:12px}.price{font-size:15px}
  .add{width:35px;min-width:35px;height:35px}
 }
+
+/* Keep product prices and cart actions aligned across every product card */
+.product{height:100%;display:flex;flex-direction:column}
+.product .photo{flex:0 0 auto}
+.product .info{flex:1;display:flex;flex-direction:column;min-height:158px}
+.product .info h3{min-height:42px}
+.product .pricebar{margin-top:auto;min-height:58px;align-items:center}
+.product .pricebar>div{align-items:center;flex-wrap:nowrap}
+@media(max-width:700px){
+ .product .info{min-height:142px;padding:9px}
+ .product .pricebar{min-height:54px;gap:4px}
+ .product .pricebar>div{gap:4px!important}
+}
 </style></head>
 <body>
 <div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><span>Login / Register</span></div>
