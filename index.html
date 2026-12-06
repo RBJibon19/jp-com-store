@@ -180,7 +180,44 @@ body{background:#fff;color:var(--ink)}
  .product .pricebar{min-height:54px;gap:4px}
  .product .pricebar>div{gap:4px!important}
 }
-.category-nav{display:grid;gap:7px}.category-tile{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid #f5d5e5;background:#fff;border-radius:11px;text-align:left;color:#334155;font-size:12px;font-weight:800}.category-tile span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fdf2f8;font-size:18px;flex-shrink:0}.category-tile.active{background:#db2777;color:white;border-color:#db2777}.category-chips{display:flex;gap:8px;flex-wrap:wrap}.category-chip{display:flex;align-items:center;gap:6px;white-space:nowrap}.category-chip span{font-size:16px}.category-chip.active{background:#db2777;color:#fff;border-color:#db2777}@media(max-width:760px){.shop-layout{display:block!important}.category-sidebar{margin-bottom:12px!important;padding:12px!important}.category-nav{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}.category-tile{width:auto;min-width:max-content;flex-direction:column;gap:5px;padding:8px 12px;text-align:center}.category-tile span{width:34px;height:34px}.category-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.category-chip{flex-shrink:0}}</style></head>
+.category-nav{display:grid;gap:7px}.category-tile{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid #f5d5e5;background:#fff;border-radius:11px;text-align:left;color:#334155;font-size:12px;font-weight:800}.category-tile span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fdf2f8;font-size:18px;flex-shrink:0}.category-tile.active{background:#db2777;color:white;border-color:#db2777}.category-chips{display:flex;gap:8px;flex-wrap:wrap}.category-chip{display:flex;align-items:center;gap:6px;white-space:nowrap}.category-chip span{font-size:16px}.category-chip.active{background:#db2777;color:#fff;border-color:#db2777}@media(max-width:760px){.shop-layout{display:block!important}.category-sidebar{margin-bottom:12px!important;padding:12px!important}.category-nav{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}.category-tile{width:auto;min-width:max-content;flex-direction:column;gap:5px;padding:8px 12px;text-align:center}.category-tile span{width:34px;height:34px}.category-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.category-chip{flex-shrink:0}}
+/* Foodpanda-inspired pink & white theme for JP.com */
+:root{
+ --pink:#d70f64;--hot:#c20d59;--deep:#a90b4d;--pale:#fff1f6;
+ --ink:#30232a;--muted:#786b72;--line:#f4d5e2;
+ --shadow:0 8px 24px rgba(215,15,100,.09)
+}
+body{background:#fff;color:#30232a}
+.announce{background:#d70f64}
+header,.jp-header{background:#fff}
+nav a:hover,.heading .cat,.price,.bottom-nav .nav-icon{color:#d70f64}
+.country{border-color:#f4c5d8;background:#fff5f9;color:#a90b4d}
+.cartbtn,.btn,.full,.add,.jp-search-wrap button,.close{
+ background:#d70f64;color:#fff;box-shadow:0 5px 14px rgba(215,15,100,.17)
+}
+.cartbtn:hover,.btn:hover,.full:hover,.add:hover,.jp-search-wrap button:hover,.close:hover{background:#a90b4d}
+.hero{
+ background-image:linear-gradient(90deg,rgba(169,11,77,.86) 0%,rgba(215,15,100,.62) 49%,rgba(215,15,100,.08) 100%),url('https://www.bssnews.net/bangla/assets/news_photos/2025/09/15/image-234265-1757915941.jpg');
+ border-color:#f4c5d8
+}
+.lime{color:#a90b4d}
+.filter.active,.tab.active{background:#d70f64;border-color:#d70f64}
+.filter,.tab{border-color:#f4d5e2}
+.tag{background:#d70f64}
+.promo{background:#fff1f6;border-color:#f4c5d8}
+.promo h2{color:#a90b4d}
+footer{background:#d70f64}
+.adminrow button{background:#fff1f6;color:#a90b4d}
+.jp-search-wrap{border-color:#f4c5d8}
+.jp-search-wrap button{background:#d70f64}
+.bottom-nav{background:rgba(255,255,255,.98);border-top-color:#f4d5e2}
+.bottom-nav .nav-icon{color:#d70f64}
+.brandmark svg text{fill:#d70f64!important}
+@media(max-width:700px){
+ .bottom-nav{box-shadow:0 -7px 24px rgba(215,15,100,.10)}
+}
+
+</style></head>
 <body>
 <div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><span>Login / Register</span></div>
 <header class="jp-header"><a class="brandmark" href="#home" aria-label="JP.com Online Shopping"><svg viewBox="0 0 390 92" role="img" aria-label="JP.com Online Shopping"><defs><linearGradient id="jpPink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient></defs><path d="M12 24 39 8 66 24 66 56 39 74 12 56Z" fill="url(#jpPink)"/><text x="39" y="49" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" fill="#fff">JP</text><text x="82" y="48" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#ec4899">JP.com</text><text x="85" y="72" font-family="Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="1.8" fill="#ec4899">ONLINE SHOPPING</text></svg></a><div class="jp-search-wrap"><input id="search" class="search" placeholder="Search for products..." aria-label="Search products"><button type="button" onclick="document.getElementById('search').focus()">⌕</button></div><div class="headright"><button class="head-action" onclick="openCart()"><span>🛒</span><b id="count">0</b><small>Cart</small></button><button class="head-action" onclick="toggleSavedView()"><span>♡</span><small>Wishlist</small></button><button class="head-action" onclick="openTrack()"><span>▤</span><small>Orders</small></button></div></header>
