@@ -108,18 +108,26 @@ async function sendOrder(){
   let name=document.getElementById("buyerName").value.trim(),phone=document.getElementById("buyerPhone").value.trim(),addr=document.getElementById("buyerAddress").value.trim();
   if(!name||!phone||!addr)return alert("নাম, ফোন ও ঠিকানা পূরণ করুন।");
   let area=document.getElementById("buyerArea").value.trim();
-  let total=rows.reduce((sum,p)=>sum+finalPrice(p)*cart[p.id],0);
+  if(!area)return alert("জেলা / থানা / সম্পূর্ণ এলাকা লিখুন।");
+  let subtotal=rows.reduce((sum,p)=>sum+finalPrice(p)*cart[p.id],0);
+  let delivery_fee=deliveryFee(),total=subtotal+delivery_fee;
+  const today=new Date();const fromDate=new Date(today);fromDate.setDate(fromDate.getDate()+3);const toDate=new Date(today);toDate.setDate(toDate.getDate()+5);
+  const dateFmt=d=>d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  const estimated_delivery_start=fromDate.toISOString().slice(0,10),estimated_delivery_end=toDate.toISOString().slice(0,10);
+  const deliveryText=dateFmt(fromDate)+" - "+dateFmt(toDate);
   let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:finalPrice(p),quantity:cart[p.id],line_total:finalPrice(p)*cart[p.id]}));
+  const zone=document.getElementById("deliveryZone")?.value==="outside"?"ঢাকার বাইরে":"ঢাকার ভিতরে";
   const {data:order,error}=await db.from("orders").insert({
-    customer_name:name,phone,address:addr,area:area||null,payment_method:method,
-    payment_reference:tx||null,items,subtotal:total,delivery_fee:0,total,
+    customer_name:name,phone,address:addr,area:zone+" — "+area,payment_method:method,
+    payment_reference:tx||null,items,subtotal,delivery_fee,total,
+    estimated_delivery_start,estimated_delivery_end,
     status:"Pending",payment_status:method==="COD"?"Pending":"Unverified"
   }).select("id").single();
-  if(error){console.error(error);return alert("অর্ডার সংরক্ষণ হয়নি: "+error.message+"। আবার চেষ্টা করুন।");}
+  if(error){console.error(error);return alert("অর্ডার সংরক্ষণ হয়নি: "+error.message+"। প্রয়োজনে Supabase-এ ডেলিভারি তারিখের SQL চালান।");}
   let lines=rows.map(p=>`${p.name} x ${cart[p.id]} = BDT ${finalPrice(p)*cart[p.id]}`).join("\n");
-  let msg=`JP.com ORDER #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nCountry: Bangladesh\nAddress: ${addr}\nArea: ${area}\nPayment: ${method}\nbKash number: 0000 (temporarily unavailable); contact seller for Nagad number\nTransaction ID: ${tx||"Cash on Delivery"}\n\n${lines}\n\nTotal: BDT ${total}\nPlease confirm this order.`;
+  let msg=`JP.com ORDER #${order.id}\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${addr}\nArea: ${zone} — ${area}\nPayment: ${method}\nTransaction ID: ${tx||"Cash on Delivery"}\n\n${lines}\nSubtotal: BDT ${subtotal}\nDelivery: BDT ${delivery_fee}\nTotal: BDT ${total}\nEstimated delivery: ${deliveryText}\nPlease confirm this order.`;
   cart={};saveCart();closeCart();
-  alert("অর্ডার সফলভাবে জমা হয়েছে! আপনার Order ID: JP-"+order.id);
+  alert("অর্ডার সফলভাবে জমা হয়েছে! আপনার Order ID: JP-"+order.id+"\nসম্ভাব্য ডেলিভারি: "+deliveryText+"\n(৩–৫ কর্মদিবসের মধ্যে)");
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
 }function openTrack(){document.getElementById("trackModal").style.display="block"}function trackWhatsApp(){let id=document.getElementById("trackId").value.trim();if(!id)return alert("অর্ডার নম্বর লিখুন");window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Hello JP.com, please update my order status. Order ID: "+id),"_blank")}
 function closeModal(id){document.getElementById(id).style.display="none"}
