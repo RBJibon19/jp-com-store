@@ -479,6 +479,7 @@ function adminTab(which,btn){
   renderCategoryControls();
 }
 function escHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function orderStatusLabel(s){return ({Pending:"নতুন অর্ডার",Confirmed:"কনফার্ম",Processing:"প্যাকিং চলছে",Shipped:"কুরিয়ারে পাঠানো",Delivered:"ডেলিভারি সম্পন্ন",Cancelled:"বাতিল"})[s]||s||"অজানা";}
 async function loadAdminDashboard(){
   const host=document.getElementById("adminDashboard");if(!host)return;
   host.innerHTML='<p class="muted">তথ্য সংগ্রহ করা হচ্ছে...</p>';
@@ -514,7 +515,7 @@ async function loadAdminOrders(){
     <p>পেমেন্ট: ${escHtml(o.payment_method)} · TxID: ${escHtml(o.payment_reference||"নেই")}<br>মোট: <b>${fmt(o.total)}</b> · পেমেন্ট অবস্থা: ${escHtml(o.payment_status)}</p>
     <p>${(Array.isArray(o.items)?o.items:[]).map(i=>escHtml(i.product_name)+" × "+escHtml(i.quantity)+" = "+fmt(i.line_total)).join("<br>")}</p>
     <label>অর্ডারের অবস্থা</label>
-    <select id="order-status-${escHtml(o.id)}"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Processing"?"selected":""}>Processing</option><option ${o.status==="Shipped"?"selected":""}>Shipped</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select>
+    <select id="order-status-${escHtml(o.id)}"><option value="Pending" ${o.status==="Pending"?"selected":""}>নতুন অর্ডার</option><option value="Confirmed" ${o.status==="Confirmed"?"selected":""}>কনফার্ম</option><option value="Processing" ${o.status==="Processing"?"selected":""}>প্যাকিং চলছে</option><option value="Shipped" ${o.status==="Shipped"?"selected":""}>কুরিয়ারে পাঠানো</option><option value="Delivered" ${o.status==="Delivered"?"selected":""}>ডেলিভারি সম্পন্ন</option><option value="Cancelled" ${o.status==="Cancelled"?"selected":""}>বাতিল</option></select>
     <label>পেমেন্ট যাচাই</label>
     <select id="payment-status-${escHtml(o.id)}"><option ${o.payment_status==="Unverified"?"selected":""}>Unverified</option><option ${o.payment_status==="Pending"?"selected":""}>Pending</option><option ${o.payment_status==="Paid"?"selected":""}>Paid</option><option ${o.payment_status==="Failed"?"selected":""}>Failed</option></select>
     <button class="full" style="margin-top:8px" onclick="updateOrder(${Number(o.id)})">আপডেট সংরক্ষণ</button>
