@@ -70,6 +70,7 @@ async function loadProducts(){
   const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
   if(error){console.error(error);box.innerHTML='<p class="empty">পণ্য লোড করা যাচ্ছে না। Supabase সংযোগ পরীক্ষা করুন।</p>';return}
   products=(data||[]).map(productFromDb);
+  await loadReviews();
   render();
 }
 function setCountry(c){country="BD";render();renderCart()}
