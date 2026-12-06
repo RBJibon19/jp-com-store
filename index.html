@@ -97,7 +97,8 @@ async function submitReview(productId){
   if(!comment)return alert("আগে আপনার মন্তব্য লিখুন।");
   if(comment.length>1000)return alert("মন্তব্য ১০০০ অক্ষরের মধ্যে লিখুন।");
   const rating=Number(document.getElementById("rating"+productId)?.value||0);
-  if(!rating||rating<1||rating>5)return alert("কমেন্টের আগে ১–৫ স্টার রেটিং দিন।");\n  const {error}=await db.from("product_comments").insert({product_id:productId,display_name:"JP.com ক্রেতা",comment,rating});
+  if(!rating||rating<1||rating>5)return alert("কমেন্টের আগে ১–৫ স্টার রেটিং দিন।");
+  const {error}=await db.from("product_comments").insert({product_id:productId,display_name:"JP.com ক্রেতা",comment,rating});
   if(error)return alert("কমেন্ট পোস্ট হয়নি: "+error.message);
   field.value="";
   const ratingField=document.getElementById("rating"+productId);if(ratingField)ratingField.value="";
