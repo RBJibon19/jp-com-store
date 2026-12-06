@@ -206,7 +206,7 @@ async function submitReview(productId){
     if(postButton){postButton.disabled=false;postButton.textContent="পোস্ট";}
   }
 }
-function saveCart(){localStorage.setItem("jpCart2",JSON.stringify(cart));document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
+function saveCart(){localStorage.setItem("jpCart2",JSON.stringify(cart));const count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=count;const mobileCount=document.getElementById("mobileCount");if(mobileCount)mobileCount.textContent=count;renderCart()}
 function add(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;if((cart[id]||0)>=p.stock)return alert("দুঃখিত, এই পণ্যের পর্যাপ্ত স্টক নেই।");cart[id]=(cart[id]||0)+1;saveCart();openCart()}
 function openCart(){document.getElementById("cartOverlay").style.display="block";renderCart()}function closeCart(){document.getElementById("cartOverlay").style.display="none"}
 function deliveryFee(){return document.getElementById("deliveryZone")?.value==="outside"?100:50}
