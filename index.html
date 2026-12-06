@@ -55,7 +55,8 @@ const SUPABASE_URL="https://rcnvigmqlzhhvxqqhbfn.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_uzmNHWIyiGtX6UOxlDiCfQ_3St9qKv9";
 const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const seed=[];
-let products=[];\nlet reviewsCache=[];
+let products=[];
+let reviewsCache=[];
 let cart=JSON.parse(localStorage.getItem("jpCart2")||"{}"),country="BD",category="All";
 let adminUser=null;
 const categoryLabels={KidsDress:"বাচ্চাদের ড্রেস",KidsShoes:"বাচ্চাদের জুতা",Toys:"খেলনা",WomenDress:"মেয়েদের ড্রেস",WomenShoes:"মেয়েদের জুতা",MenDress:"ছেলেদের ড্রেস",MenShoes:"ছেলেদের জুতা",Beauty:"মেয়েদের সাজগোজ",Sports:"খেলাধুলার জিনিস",Food:"খাবার",Home:"ঘরের জিনিস",Adult18:"১৮+ পণ্য",Fashion:"অন্যান্য ফ্যাশন",Accessories:"অ্যাকসেসরিজ",Lifestyle:"লাইফস্টাইল"};
@@ -98,7 +99,8 @@ async function submitReview(productId){
 function saveCart(){localStorage.setItem("jpCart2",JSON.stringify(cart));document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);renderCart()}
 function add(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;if((cart[id]||0)>=p.stock)return alert("দুঃখিত, এই পণ্যের পর্যাপ্ত স্টক নেই।");cart[id]=(cart[id]||0)+1;saveCart();openCart()}
 function openCart(){document.getElementById("cartOverlay").style.display="block";renderCart()}function closeCart(){document.getElementById("cartOverlay").style.display="none"}
-function deliveryFee(){return document.getElementById("deliveryZone")?.value==="outside"?100:50}\nfunction renderCart(){let rows=products.filter(p=>cart[p.id]);document.getElementById("cartItems").innerHTML=rows.length?rows.map(p=>`<div class="cartitem"><img src="${p.img}"><div style="flex:1"><h4>${p.name}</h4><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="changeQty(${p.id},1)">+</button><b style="margin-left:auto">${fmt(finalPrice(p)*cart[p.id])}</b></div></div></div>`).join(""):'<div class="empty">আপনার ব্যাগ এখনো খালি।</div>';let subtotal=rows.reduce((s,p)=>s+finalPrice(p)*cart[p.id],0),fee=rows.length?deliveryFee():0;document.getElementById("total").innerHTML=`<div style="text-align:right">পণ্যের দাম: ${fmt(subtotal)}<br>ডেলিভারি: ${fmt(fee)}<br><b>সর্বমোট: ${fmt(subtotal+fee)}</b></div>`}
+function deliveryFee(){return document.getElementById("deliveryZone")?.value==="outside"?100:50}
+function renderCart(){let rows=products.filter(p=>cart[p.id]);document.getElementById("cartItems").innerHTML=rows.length?rows.map(p=>`<div class="cartitem"><img src="${p.img}"><div style="flex:1"><h4>${p.name}</h4><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="changeQty(${p.id},1)">+</button><b style="margin-left:auto">${fmt(finalPrice(p)*cart[p.id])}</b></div></div></div>`).join(""):'<div class="empty">আপনার ব্যাগ এখনো খালি।</div>';let subtotal=rows.reduce((s,p)=>s+finalPrice(p)*cart[p.id],0),fee=rows.length?deliveryFee():0;document.getElementById("total").innerHTML=`<div style="text-align:right">পণ্যের দাম: ${fmt(subtotal)}<br>ডেলিভারি: ${fmt(fee)}<br><b>সর্বমোট: ${fmt(subtotal+fee)}</b></div>`}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];saveCart()}
 async function sendOrder(){
   let rows=products.filter(p=>cart[p.id]);
@@ -113,7 +115,8 @@ async function sendOrder(){
   let delivery_fee=deliveryFee(),total=subtotal+delivery_fee;
   const today=new Date();const fromDate=new Date(today);fromDate.setDate(fromDate.getDate()+3);const toDate=new Date(today);toDate.setDate(toDate.getDate()+5);
   const dateFmt=d=>d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
-  const localISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");\n  const estimated_delivery_start=localISO(fromDate),estimated_delivery_end=localISO(toDate);
+  const localISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const estimated_delivery_start=localISO(fromDate),estimated_delivery_end=localISO(toDate);
   const deliveryText=dateFmt(fromDate)+" - "+dateFmt(toDate);
   let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:finalPrice(p),quantity:cart[p.id],line_total:finalPrice(p)*cart[p.id]}));
   const zone=document.getElementById("deliveryZone")?.value==="outside"?"ঢাকার বাইরে":"ঢাকার ভিতরে";
