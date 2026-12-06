@@ -113,7 +113,7 @@ async function sendOrder(){
   let delivery_fee=deliveryFee(),total=subtotal+delivery_fee;
   const today=new Date();const fromDate=new Date(today);fromDate.setDate(fromDate.getDate()+3);const toDate=new Date(today);toDate.setDate(toDate.getDate()+5);
   const dateFmt=d=>d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
-  const estimated_delivery_start=fromDate.toISOString().slice(0,10),estimated_delivery_end=toDate.toISOString().slice(0,10);
+  const localISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");\n  const estimated_delivery_start=localISO(fromDate),estimated_delivery_end=localISO(toDate);
   const deliveryText=dateFmt(fromDate)+" - "+dateFmt(toDate);
   let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:finalPrice(p),quantity:cart[p.id],line_total:finalPrice(p)*cart[p.id]}));
   const zone=document.getElementById("deliveryZone")?.value==="outside"?"ঢাকার বাইরে":"ঢাকার ভিতরে";
