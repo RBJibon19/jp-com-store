@@ -471,7 +471,7 @@ async function adminLogin(){
 async function adminLogout(){await db.auth.signOut();adminUser=null;showAdminLogin("আপনি লগআউট করেছেন।")}
 function adminTab(which,btn){
   const box=document.getElementById("adminContent");
-  box.innerHTML=`<div class="tabs"><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab ${which==="categories"?"active":""}" onclick="adminTab('categories')">ক্যাটাগরি পরিচালনা</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
+  box.innerHTML=`<div class="tabs"><button class="tab ${which==="dashboard"?"active":""}" onclick="adminTab(\'dashboard\')">ড্যাশবোর্ড</button><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab ${which==="categories"?"active":""}" onclick="adminTab('categories')">ক্যাটাগরি পরিচালনা</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
   if(which==="dashboard"){box.innerHTML+='<div id="adminDashboard"><p class="muted">ড্যাশবোর্ড লোড হচ্ছে...</p></div>';loadAdminDashboard();return}
   if(which==="orders"){box.innerHTML+='<div id="adminOrders"><p class="muted">অর্ডার লোড হচ্ছে...</p></div>';loadAdminOrders();return}
   if(which==="categories"){renderAdminCategories();return}
