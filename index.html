@@ -80,7 +80,7 @@ function setProductImage(id,index){productImageIndex[id]=index;render()}
 let productImageIndex={};
 let selectedProductId=null;
 function showProductDetails(id){selectedProductId=id;render();window.scrollTo({top:0,behavior:"smooth"})}
-function closeProductDetails(){selectedProductId=null;render()}
+function closeProductDetails(){selectedProductId=null;if(window.location.search.includes("product="))history.replaceState(null,"",window.location.pathname+window.location.hash);render()}
 function render(){
   let q=document.getElementById("search").value.toLowerCase();
   if(selectedProductId!==null){
