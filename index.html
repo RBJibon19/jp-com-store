@@ -255,11 +255,11 @@ footer{background:#d70f64}
   }
 }
 
-/* Keep every Buy Now label on a single line */
+/* Place Buy Now below Add to Cart, keeping its label on one line */
 .product .pricebar>div{
   display:flex;
-  flex-wrap:nowrap!important;
-  white-space:nowrap;
+  flex-wrap:wrap!important;
+  justify-content:flex-end;
   gap:5px!important;
 }
 .product .pricebar button{
@@ -267,14 +267,16 @@ footer{background:#d70f64}
   flex:0 0 auto;
 }
 .product .pricebar button[onclick^="buyNow"]{
-  padding:8px 9px!important;
+  flex-basis:auto;
+  margin-left:auto;
+  padding:8px 10px!important;
   font-size:11px!important;
   line-height:1.2;
 }
 @media(max-width:700px){
   .product .pricebar>div{gap:4px!important}
   .product .pricebar button[onclick^="buyNow"]{
-    padding:7px 7px!important;
+    padding:7px 8px!important;
     font-size:10px!important;
   }
 }
