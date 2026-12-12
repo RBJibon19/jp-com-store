@@ -286,9 +286,9 @@ footer{background:#d70f64}
 .jp-header .headright #storeProfileAvatar{display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 38px!important}
 @media(max-width:700px){.jp-header .brandmark{width:145px!important;max-width:145px!important;flex:0 0 145px!important}.jp-header .brandmark img{max-height:46px}.jp-header .headright #storeProfileAvatar{width:34px!important;height:34px!important;min-width:34px;flex-basis:34px!important}}
 
-/* Fix: allow admin-selected homepage banner to override theme background */
-.hero{background-image:linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,245,250,.86) 43%,rgba(255,220,239,.12) 100%),var(--jp-hero-image,url("./banner.svg"))!important;background-position:center,right center!important;background-size:cover!important}
-@media(max-width:700px){.hero{background-image:linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,245,250,.86) 52%,rgba(255,220,239,.12) 100%),var(--jp-hero-image,url("./banner.svg"))!important;background-position:center,right center!important}}
+/* Show the selected homepage banner without the white translucent overlay */
+.hero{background-image:var(--jp-hero-image,url("./banner.svg"))!important;background-position:center right!important;background-size:cover!important}
+@media(max-width:700px){.hero{background-image:var(--jp-hero-image,url("./banner.svg"))!important;background-position:center right!important;background-size:cover!important}}
 </style></head>
 <body>
 <div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><span>Login / Register</span></div>
