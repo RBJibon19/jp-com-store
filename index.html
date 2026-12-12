@@ -559,6 +559,7 @@ async function sendOrder(){
   let items=rows.map(p=>({product_id:p.id,product_name:p.name,unit_price:finalPrice(p),quantity:cart[p.id],line_total:finalPrice(p)*cart[p.id]}));
   const zone=document.getElementById("deliveryZone")?.value==="outside"?"ঢাকার বাইরে":"ঢাকার ভিতরে";
   const {data:order,error}=await db.from("orders").insert({
+    user_id:customerSession?.user?.id||null,
     customer_name:name,phone,address:addr,area:zone+" — "+area,payment_method:method,
     payment_reference:tx||null,items,subtotal,delivery_fee,total,
     estimated_delivery_start,estimated_delivery_end,
@@ -599,7 +600,8 @@ function renderCustomerAuth(message=""){
  if(customerSession){
   const user=customerSession.user;
   const name=user.user_metadata?.full_name||"প্রিয় ক্রেতা";
-  box.innerHTML='<div class="auth-message">স্বাগতম, '+escHtml(name)+'!<br>'+escHtml(user.email||"")+'</div><p class="muted">আপনার JP.com কাস্টমার অ্যাকাউন্টে লগইন করা আছে।</p><button class="full" onclick="customerLogout()">লগআউট করুন</button>';
+  box.innerHTML='<div class="auth-message">স্বাগতম, '+escHtml(name)+'!<br>'+escHtml(user.email||"")+'</div><h3>আমার প্রোফাইল</h3><div class="adminrow"><span>নাম</span><b>'+escHtml(name)+'</b></div><div class="adminrow"><span>ইমেইল</span><b>'+escHtml(user.email||"")+'</b></div><div class="adminrow"><span>ফোন</span><b>'+escHtml(user.user_metadata?.phone||"যোগ করা হয়নি")+'</b></div><h3 style="margin-top:20px">আমার অর্ডার</h3><div id="customerOrders"><p class="muted">অর্ডার লোড হচ্ছে...</p></div><button class="full" style="margin-top:14px" onclick="customerLogout()">লগআউট করুন</button>';
+  loadCustomerOrders();
   return;
  }
  box.innerHTML='<div class="auth-switch"><button class="'+(customerAuthMode==="login"?"active":"")+'" onclick="customerAuthMode=\'login\';renderCustomerAuth()">লগইন</button><button class="'+(customerAuthMode==="register"?"active":"")+'" onclick="customerAuthMode=\'register\';renderCustomerAuth()">নতুন অ্যাকাউন্ট</button></div>'+
@@ -642,6 +644,21 @@ async function customerLogout(){
  if(error)return renderCustomerAuth("লগআউট হয়নি: "+error.message);
  customerSession=null;updateCustomerAccountButton();customerAuthMode="login";renderCustomerAuth("আপনি সফলভাবে লগআউট করেছেন।");
 }
+
+async function loadCustomerOrders(){
+ const host=document.getElementById("customerOrders");
+ if(!host||!customerSession?.user?.id)return;
+ host.innerHTML='<p class="muted">আপনার অর্ডার খোঁজা হচ্ছে...</p>';
+ const {data,error}=await db.from("orders")
+  .select("id,items,total,status,payment_status,created_at,estimated_delivery_start,estimated_delivery_end")
+  .eq("user_id",customerSession.user.id)
+  .order("created_at",{ascending:false});
+ if(error){host.innerHTML='<p class="auth-message">অর্ডার লোড হয়নি: '+escHtml(error.message)+'</p>';return;}
+ if(!data?.length){host.innerHTML='<p class="muted">এই অ্যাকাউন্টে এখনো কোনো অর্ডার নেই। লগইন করে নতুন অর্ডার করলে এখানে দেখা যাবে।</p>';return;}
+ const date=v=>v?new Date(v+"T00:00:00").toLocaleDateString("bn-BD"):"—";
+ host.innerHTML=data.map(o=>'<article class="adminrow" style="display:block;padding:12px 0"><b>অর্ডার #JP-'+escHtml(o.id)+'</b><p class="muted">'+escHtml(new Date(o.created_at).toLocaleDateString("bn-BD"))+'</p><p>'+(Array.isArray(o.items)?o.items.map(i=>escHtml(i.product_name)+" × "+escHtml(i.quantity)).join("<br>"):"")+'</p><p>মোট: <b>'+fmt(o.total)+'</b><br>অর্ডার: '+escHtml(orderStatusLabel(o.status))+'<br>পেমেন্ট: '+escHtml(o.payment_status||"—")+'</p><p class="muted">সম্ভাব্য ডেলিভারি: '+date(o.estimated_delivery_start)+' – '+date(o.estimated_delivery_end)+'</p></article>').join("");
+}
+
 
 function closeModal(id){document.getElementById(id).style.display="none"}
 async function openAdmin(){
