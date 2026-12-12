@@ -808,6 +808,16 @@ async function loadAdminOrders(){
 async function updateOrder(id){
   const status=document.getElementById("order-status-"+id).value;
   const payment_status=document.getElementById("payment-status-"+id).value;
+  const orderCard=document.getElementById("order-status-"+id)?.closest("article");
+  const paymentLine=orderCard?.innerText||"";
+  const isBkash=!/Cash on Delivery|COD/i.test(paymentLine);
+  const requiresPaid=["Confirmed","Processing","Shipped","Delivered"].includes(status);
+  if(isBkash&&requiresPaid&&payment_status!=="Paid"){
+    return alert("বিকাশের পেমেন্ট আগে যাচাই করে Paid নির্বাচন করুন। পেমেন্ট Paid না হলে অর্ডার Confirm করা যাবে না।");
+  }
+  if(isBkash&&payment_status==="Paid"&&!/TxID:\s*(?!নেই)[^\\n]+/i.test(paymentLine)){
+    return alert("Transaction ID পাওয়া যায়নি। আগে কাস্টমারের Transaction ID যাচাই করুন।");
+  }
   const {error}=await db.from("orders").update({status,payment_status}).eq("id",id);
   if(error)return alert("আপডেট হয়নি: "+error.message);
   alert("অর্ডার আপডেট হয়েছে।");loadAdminOrders();
