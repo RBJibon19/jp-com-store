@@ -254,6 +254,30 @@ footer{background:#d70f64}
     text-overflow:ellipsis;
   }
 }
+
+/* Keep every Buy Now label on a single line */
+.product .pricebar>div{
+  display:flex;
+  flex-wrap:nowrap!important;
+  white-space:nowrap;
+  gap:5px!important;
+}
+.product .pricebar button{
+  white-space:nowrap!important;
+  flex:0 0 auto;
+}
+.product .pricebar button[onclick^="buyNow"]{
+  padding:8px 9px!important;
+  font-size:11px!important;
+  line-height:1.2;
+}
+@media(max-width:700px){
+  .product .pricebar>div{gap:4px!important}
+  .product .pricebar button[onclick^="buyNow"]{
+    padding:7px 7px!important;
+    font-size:10px!important;
+  }
+}
 </style></head>
 <body>
 <div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><span>Login / Register</span></div>
