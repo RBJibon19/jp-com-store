@@ -291,14 +291,15 @@ footer{background:#d70f64}
 @media(max-width:700px){.hero{background-image:var(--jp-hero-image,url("./banner.svg"))!important;background-position:center right!important;background-size:cover!important}}
 
 /* JP.com moving headline ticker below the homepage banner */
-.jp-news-ticker{width:min(92%,1280px);margin:12px auto 0;min-height:48px;display:flex;align-items:center;overflow:hidden;background:#fff0f7;border:1px solid #f5bfd9;border-radius:9px;box-shadow:0 3px 12px rgba(157,23,77,.07)}
-.ticker-label{position:relative;z-index:1;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;padding:0 16px;background:#db2777;color:#fff;font-size:12px;font-weight:950;letter-spacing:.08em}
+.hero{width:min(92%,1280px)!important;min-height:390px!important;margin:24px auto 0!important;border-radius:20px!important}
+.jp-news-ticker{width:min(92%,1280px);margin:12px auto 0;min-height:48px;display:flex;align-items:center;overflow:hidden;background:#ec1685;border:1px solid #db2777;border-radius:9px;box-shadow:0 3px 12px rgba(157,23,77,.12)}
+.ticker-label{position:relative;z-index:1;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;padding:0 16px;background:#9d174d;color:#fff;font-size:12px;font-weight:950;letter-spacing:.08em}
 .ticker-window{min-width:0;overflow:hidden;white-space:nowrap;flex:1}
-.ticker-track{display:inline-flex;align-items:center;gap:24px;min-width:max-content;padding-left:24px;animation:jpTickerScroll 38s linear infinite;color:#71334f;font-size:14px;font-weight:750}
-.ticker-track b{color:#db2777}.ticker-track a{color:#be185d;text-decoration:none;font-weight:950}
+.ticker-track{display:inline-flex;align-items:center;gap:24px;min-width:max-content;padding-left:24px;animation:jpTickerScroll 38s linear infinite;color:#fff;font-size:14px;font-weight:750}
+.ticker-track b{color:#ffe4f1}.ticker-track a{color:#fff;text-decoration:none;font-weight:950}
 .ticker-window:hover .ticker-track{animation-play-state:paused}
 @keyframes jpTickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:700px){.jp-news-ticker{width:92%;min-height:43px}.ticker-label{padding:0 11px;font-size:10px}.ticker-track{font-size:12px;gap:17px;animation-duration:32s}}
+@media(max-width:700px){.hero{width:92%!important;min-height:350px!important;margin:16px auto 0!important;border-radius:16px!important}.jp-news-ticker{width:92%;min-height:43px}.ticker-label{padding:0 11px;font-size:10px}.ticker-track{font-size:12px;gap:17px;animation-duration:32s}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 </style></head>
 <body>
