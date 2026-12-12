@@ -344,12 +344,20 @@ footer .foot .tab{
  footer .footbrand{width:205px}
 }
 
+/* Customer account controls */
+#customerAccountButton{min-width:58px}
+#customerAccountButton small{font-weight:850}
+#customerAuthContent .auth-switch{display:flex;gap:8px;margin:12px 0}
+#customerAuthContent .auth-switch button{flex:1;padding:10px;border:1px solid #f5d5e5;border-radius:9px;background:#fff;color:#9d174d;font-weight:850}
+#customerAuthContent .auth-switch button.active{background:#ec1685;color:#fff;border-color:#ec1685}
+#customerAuthContent .auth-message{padding:10px 12px;margin:10px 0;border-radius:9px;background:#fff0f8;color:#9d174d;font-size:12px;line-height:1.6}
+
 /* Mobile: show the complete homepage banner without cropping */
 @media(max-width:700px){.hero{height:auto!important;min-height:0!important;aspect-ratio:var(--jp-hero-ratio,16/5)!important;padding:0!important;background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;background-color:#fff!important;}}
 </style></head>
 <body>
-<div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><span>Login / Register</span></div>
-<header class="jp-header"><a class="brandmark" href="#home" aria-label="JP.com Online Shopping"><svg viewBox="0 0 390 92" role="img" aria-label="JP.com Online Shopping"><defs><linearGradient id="jpPink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient></defs><path d="M12 24 39 8 66 24 66 56 39 74 12 56Z" fill="url(#jpPink)"/><text x="39" y="49" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" fill="#fff">JP</text><text x="82" y="48" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#ec4899">JP.com</text><text x="85" y="72" font-family="Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="1.8" fill="#ec4899">ONLINE SHOPPING</text></svg></a><div class="jp-search-wrap"><input id="search" class="search" placeholder="Search for products..." aria-label="Search products"><button type="button" onclick="document.getElementById('search').focus()">⌕</button></div><div class="headright"><button class="head-action" onclick="openCart()"><span>🛒</span><b id="count">0</b><small>Cart</small></button><button class="head-action" onclick="toggleSavedView()"><span>♡</span><small>Wishlist</small></button><button class="head-action" onclick="openTrack()"><span>▤</span><small>Orders</small></button></div></header>
+<div class="announce"><span>🚚 Free Delivery on ৳999+</span><i></i><span>🛡️ 100% Secure Shopping</span><i></i><span>🎧 24/7 Customer Support</span><i></i><a href="#" onclick="openCustomerAuth();return false;" style="color:#fff;text-decoration:underline;font-weight:900">Login / Register</a></div>
+<header class="jp-header"><a class="brandmark" href="#home" aria-label="JP.com Online Shopping"><svg viewBox="0 0 390 92" role="img" aria-label="JP.com Online Shopping"><defs><linearGradient id="jpPink" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient></defs><path d="M12 24 39 8 66 24 66 56 39 74 12 56Z" fill="url(#jpPink)"/><text x="39" y="49" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="900" fill="#fff">JP</text><text x="82" y="48" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#ec4899">JP.com</text><text x="85" y="72" font-family="Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="1.8" fill="#ec4899">ONLINE SHOPPING</text></svg></a><div class="jp-search-wrap"><input id="search" class="search" placeholder="Search for products..." aria-label="Search products"><button type="button" onclick="document.getElementById('search').focus()">⌕</button></div><div class="headright"><button class="head-action" id="customerAccountButton" onclick="openCustomerAuth()"><span>👤</span><small id="customerAccountLabel">Login</small></button><button class="head-action" onclick="openCart()"><span>🛒</span><b id="count">0</b><small>Cart</small></button><button class="head-action" onclick="toggleSavedView()"><span>♡</span><small>Wishlist</small></button><button class="head-action" onclick="openTrack()"><span>▤</span><small>Orders</small></button></div></header>
 <nav class="jp-nav"><a href="#home">⌂ Home</a><a href="#shop">▦ Categories⌄</a><a href="#shop">🔥 Hot Deals</a><a href="#shop">🎁 Flash Sale</a><a href="#shop">★ Top Rated</a><a href="#shop">◆ Special Offers</a></nav>
 <main id="home"><section class="hero" aria-label="JP.com promotional banner"></section><div class="jp-news-ticker" role="region" aria-label="JP.com খবর ও ঘোষণা"><span class="ticker-label">JP.COM</span><div class="ticker-window"><div class="ticker-track"><span>WELCOME TO JP.COM</span><b>✦</b><span>JP.com – আপনার পছন্দের কেনাকাটার ঠিকানা</span><b>✦</b><span>ফ্যাশন, লাইফস্টাইল ও প্রতিদিনের প্রয়োজনীয় পণ্য—সব এক জায়গায়। পছন্দের পণ্য বেছে নিন, সহজেই অর্ডার করুন।</span><b>✦</b><a href="#shop">এখনই কেনাকাটা করুন →</a><b>✦</b><span>WELCOME TO JP.COM</span><b>✦</b><span>JP.com – আপনার পছন্দের কেনাকাটার ঠিকানা</span><b>✦</b><span>ফ্যাশন, লাইফস্টাইল ও প্রতিদিনের প্রয়োজনীয় পণ্য—সব এক জায়গায়। পছন্দের পণ্য বেছে নিন, সহজেই অর্ডার করুন।</span><b>✦</b><a href="#shop">এখনই কেনাকাটা করুন →</a></div></div></div>
 <section id="jpSponsorSection" class="jp-promo-section" style="display:none"><h2 class="jp-promo-title">🤝 আমাদের স্পন্সর</h2><div id="jpSponsorList" class="jp-promo-list"></div></section><section id="jpOfferSection" class="jp-promo-section" style="display:none"><h2 class="jp-promo-title">🎁 বিশেষ অফার</h2><div id="jpOfferList" class="jp-promo-list"></div></section><section class="jp-featured" aria-label="জনপ্রিয় পণ্যের ছবি"><div class="jp-featured-head"><b>✨ আমাদের পণ্যসমূহ</b><span>পছন্দের পণ্য দেখতে ছবিতে চাপ দিন</span></div><div class="jp-featured-window"><div id="jpFeaturedTrack" class="jp-featured-track"></div></div></section>
@@ -365,7 +373,8 @@ footer .foot .tab{
 <button type="button" onclick="openTrack()"><span class="nav-icon">⌖</span><span>ট্র্যাক</span></button>
 </nav>
 <div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="dhead"><h2>আপনার শপিং ব্যাগ</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0;font-size:13px"><label style="display:flex;align-items:center;gap:7px"><input id="selectAllCart" type="checkbox" onchange="toggleAllCart(this.checked)"> সব পণ্য নির্বাচন</label><span id="selectedCount">০টি নির্বাচিত</span></div><div class="sum"><span>নির্বাচিত পণ্যের মোট</span><span id="total"></span></div><div class="field"><label>আপনার নাম</label><input id="buyerName" placeholder="নাম লিখুন"></div><div class="field"><label>ফোন নম্বর</label><input id="buyerPhone" placeholder="01XXXXXXXXX"></div><div class="field"><label>ডেলিভারি ঠিকানা</label><textarea id="buyerAddress" rows="2" placeholder="সম্পূর্ণ ঠিকানা"></textarea></div><div class="field"><label>ডেলিভারি এলাকা</label><select id="deliveryZone" onchange="renderCart()"><option value="inside">ঢাকার ভিতরে — ৳৫০</option><option value="outside">ঢাকার বাইরে — ৳১০০</option></select></div><div class="field"><label>জেলা / থানা / সম্পূর্ণ এলাকা</label><input id="buyerArea" placeholder="যেমন: মিরপুর, ঢাকা"></div><div class="field"><label>পেমেন্ট পদ্ধতি</label><select id="payment"><option value="COD">ক্যাশ অন ডেলিভারি</option><option value="bKash">বিকাশ — Send Money</option><option value="Nagad">নগদ — Send Money</option></select></div><div class="field"><label>বিকাশ/নগদ Transaction ID (COD হলে খালি রাখুন)</label><input id="transactionId" placeholder="Transaction ID"></div><button class="full" id="checkoutButton" onclick="sendOrder()">নির্বাচিত পণ্য দিয়ে Checkout করুন</button><p class="muted">বিকাশ Send Money নম্বর: 0000 (সাময়িকভাবে বন্ধ)। বিকাশ চালু হলে সঠিক নম্বর দেওয়া হবে। নগদের নম্বর জানতে WhatsApp-এ যোগাযোগ করুন। পেমেন্টের Transaction ID দিন। অ্যাডমিন যাচাই করে অর্ডার নিশ্চিত করবেন।</aside></div>
-<div class="modal" id="adminModal"><div class="panel"><div class="paneltop"><h2>JP.com Admin</h2><button class="close" onclick="closeModal('adminModal')">×</button></div><div id="adminContent"></div></div></div>
+<div class="modal" id="customerAuthModal" onclick="if(event.target===this)closeModal('customerAuthModal')"><div class="panel" style="max-width:440px"><div class="paneltop"><h2>JP.com Customer Account</h2><button class="close" onclick="closeModal('customerAuthModal')">×</button></div><div id="customerAuthContent"></div></div></div>
+ <div class="modal" id="adminModal"><div class="panel"><div class="paneltop"><h2>JP.com Admin</h2><button class="close" onclick="closeModal('adminModal')">×</button></div><div id="adminContent"></div></div></div>
 <div class="modal" id="trackModal"><div class="panel"><div class="paneltop"><h2>অর্ডার ট্র্যাকিং</h2><button class="close" onclick="closeModal('trackModal')">×</button></div><p>আপনার অর্ডার নম্বর ও অর্ডারের সময় দেওয়া ফোন নম্বর লিখে বর্তমান অবস্থা দেখুন।</p><div class="field"><label>অর্ডার নম্বর</label><input id="trackId" placeholder="যেমন JP-125"></div><div class="field"><label>অর্ডারের ফোন নম্বর</label><input id="trackPhone" type="tel" placeholder="অর্ডারের সময় দেওয়া নম্বর"></div><button class="full" onclick="trackOrder()">অর্ডারের অবস্থা দেখুন</button><div id="trackResult" aria-live="polite"></div></div></div>
 <script>
 const WA="601163906458";
@@ -562,6 +571,78 @@ async function sendOrder(){
   alert("অর্ডার সফলভাবে জমা হয়েছে! আপনার Order ID: JP-"+order.id+"\nসম্ভাব্য ডেলিভারি: "+deliveryText+"\n(৩–৫ কর্মদিবসের মধ্যে)");
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
 }function openTrack(){document.getElementById("trackModal").style.display="block"}async function trackOrder(){const raw=document.getElementById("trackId").value.trim().replace(/^JP[-#\s]*/i,"");const phone=document.getElementById("trackPhone").value.trim();const out=document.getElementById("trackResult");if(!raw||!phone){alert("অর্ডার নম্বর ও ফোন নম্বর লিখুন।");return}if(!/^\d+$/.test(raw)){alert("সঠিক অর্ডার নম্বর লিখুন, যেমন JP-125।");return}out.innerHTML='<p class="muted">অর্ডারের তথ্য খোঁজা হচ্ছে...</p>';const {data,error}=await db.rpc("track_jp_order",{p_order_id:Number(raw),p_phone:phone});if(error){out.innerHTML='<p style="color:#be185d">ট্র্যাকিং চালু হয়নি। Supabase SQL সেটআপ সম্পন্ন হয়েছে কি না দেখুন।</p>';console.error(error);return}const o=Array.isArray(data)?data[0]:data;if(!o){out.innerHTML='<p style="color:#be185d">এই অর্ডার নম্বর ও ফোন নম্বর মেলেনি। আবার পরীক্ষা করুন।</p>';return}const labels={Pending:"নতুন অর্ডার",Confirmed:"কনফার্ম",Processing:"প্যাকিং চলছে",Shipped:"কুরিয়ারে পাঠানো",Delivered:"ডেলিভারি সম্পন্ন",Cancelled:"বাতিল"};const fmtDate=v=>v?new Date(v+"T00:00:00").toLocaleDateString("bn-BD"):"";out.innerHTML='<div class="adminrow" style="display:block;margin-top:14px"><b>অর্ডার: JP-'+escHtml(o.order_id)+'</b><h3 style="color:#be185d">'+escHtml(labels[o.status]||o.status)+'</h3><p>সম্ভাব্য ডেলিভারি: '+escHtml(fmtDate(o.estimated_delivery_start))+' - '+escHtml(fmtDate(o.estimated_delivery_end))+'</p></div>'}
+let customerSession=null;
+let customerAuthMode="login";
+function updateCustomerAccountButton(){
+ const label=document.getElementById("customerAccountLabel");
+ if(label)label.textContent=customerSession?"Account":"Login";
+}
+async function initCustomerAuth(){
+ if(!db)return;
+ const {data,error}=await db.auth.getSession();
+ if(!error)customerSession=data.session;
+ updateCustomerAccountButton();
+ db.auth.onAuthStateChange((_event,session)=>{
+  customerSession=session;
+  updateCustomerAccountButton();
+ });
+}
+function openCustomerAuth(mode="login"){
+ customerAuthMode=customerSession?"account":mode;
+ document.getElementById("customerAuthModal").style.display="block";
+ renderCustomerAuth();
+}
+function renderCustomerAuth(message=""){
+ const box=document.getElementById("customerAuthContent");
+ if(!box)return;
+ if(!db){box.innerHTML='<p class="auth-message">Supabase সংযোগ পাওয়া যাচ্ছে না। পেজটি Refresh করে আবার চেষ্টা করুন।</p>';return}
+ if(customerSession){
+  const user=customerSession.user;
+  const name=user.user_metadata?.full_name||"প্রিয় ক্রেতা";
+  box.innerHTML='<div class="auth-message">স্বাগতম, '+escHtml(name)+'!<br>'+escHtml(user.email||"")+'</div><p class="muted">আপনার JP.com কাস্টমার অ্যাকাউন্টে লগইন করা আছে।</p><button class="full" onclick="customerLogout()">লগআউট করুন</button>';
+  return;
+ }
+ box.innerHTML='<div class="auth-switch"><button class="'+(customerAuthMode==="login"?"active":"")+'" onclick="customerAuthMode=\'login\';renderCustomerAuth()">লগইন</button><button class="'+(customerAuthMode==="register"?"active":"")+'" onclick="customerAuthMode=\'register\';renderCustomerAuth()">নতুন অ্যাকাউন্ট</button></div>'+
+ (message?'<div class="auth-message">'+escHtml(message)+'</div>':"")+
+ (customerAuthMode==="register"?'<div class="field"><label>আপনার নাম</label><input id="customerName" type="text" autocomplete="name" placeholder="সম্পূর্ণ নাম"></div><div class="field"><label>ফোন নম্বর (ঐচ্ছিক)</label><input id="customerPhone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>':"")+
+ '<div class="field"><label>ইমেইল / Gmail</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label>পাসওয়ার্ড</label><input id="customerPassword" type="password" autocomplete="'+(customerAuthMode==="login"?"current-password":"new-password")+'" placeholder="কমপক্ষে ৬ অক্ষর"></div>'+
+ '<button class="full" id="customerAuthSubmit" onclick="submitCustomerAuth()">'+(customerAuthMode==="register"?"অ্যাকাউন্ট তৈরি করুন":"লগইন করুন")+'</button><p class="muted">আপনার ইমেইল ও পাসওয়ার্ড নিরাপদে Supabase Authentication-এ সংরক্ষিত হবে।</p>';
+}
+async function submitCustomerAuth(){
+ const email=document.getElementById("customerEmail")?.value.trim();
+ const password=document.getElementById("customerPassword")?.value||"";
+ const name=document.getElementById("customerName")?.value.trim()||"";
+ const phone=document.getElementById("customerPhone")?.value.trim()||"";
+ if(!email||!password)return renderCustomerAuth("ইমেইল এবং পাসওয়ার্ড লিখুন।");
+ if(password.length<6)return renderCustomerAuth("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
+ if(customerAuthMode==="register"&&!name)return renderCustomerAuth("আপনার নাম লিখুন।");
+ const button=document.getElementById("customerAuthSubmit");
+ if(button){button.disabled=true;button.textContent="অপেক্ষা করুন...";}
+ try{
+  if(customerAuthMode==="register"){
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone},emailRedirectTo:window.location.origin+window.location.pathname}});
+   if(error)throw error;
+   if(data.session){
+    customerSession=data.session;updateCustomerAccountButton();renderCustomerAuth("আপনার অ্যাকাউন্ট তৈরি হয়েছে। স্বাগতম!");
+   }else{
+    renderCustomerAuth("রেজিস্ট্রেশন অনুরোধ গ্রহণ করা হয়েছে। আপনার ইমেইলে Supabase থেকে আসা confirmation link খুলে অ্যাকাউন্ট সক্রিয় করুন। তারপর লগইন করুন।");
+   }
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   customerSession=data.session;updateCustomerAccountButton();renderCustomerAuth("সফলভাবে লগইন হয়েছে।");
+  }
+ }catch(error){
+  console.error("Customer authentication error:",error);
+  renderCustomerAuth("লগইন/রেজিস্ট্রেশন হয়নি: "+(error.message||"তথ্য পরীক্ষা করে আবার চেষ্টা করুন।"));
+ }
+}
+async function customerLogout(){
+ const {error}=await db.auth.signOut();
+ if(error)return renderCustomerAuth("লগআউট হয়নি: "+error.message);
+ customerSession=null;updateCustomerAccountButton();customerAuthMode="login";renderCustomerAuth("আপনি সফলভাবে লগআউট করেছেন।");
+}
+
 function closeModal(id){document.getElementById(id).style.display="none"}
 async function openAdmin(){
   document.getElementById("adminModal").style.display="block";
@@ -569,7 +650,7 @@ async function openAdmin(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){showAdminLogin();return}
   const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
-  if(error||!data){await db.auth.signOut();showAdminLogin("এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়।");return}
+  if(error||!data){showAdminLogin("এই Gmail অ্যাডমিন হিসেবে অনুমোদিত নয়। কাস্টমার অ্যাকাউন্ট দিয়ে Admin Panel ব্যবহার করা যাবে না।");return}
   adminUser=session.user;adminTab("dashboard");
 }
 function showAdminLogin(message=""){
@@ -791,6 +872,7 @@ async function deleteProduct(id){
   products=products.filter(p=>p.id!==id);render();adminTab("products");
 }
 renderCategoryControls();
+initCustomerAuth();
 document.getElementById("search").addEventListener("input",render);
 country="BD";saveCart();(async()=>{await loadStoreSettings();await loadCategories();await loadProducts();await loadPublicPromos()})();
 const adminButton=document.getElementById("adminPanelButton");if(adminButton)adminButton.addEventListener("click",function(event){event.preventDefault();openAdmin();});
