@@ -562,14 +562,64 @@ async function adminLogin(){
 async function adminLogout(){await db.auth.signOut();adminUser=null;showAdminLogin("আপনি লগআউট করেছেন।")}
 function adminTab(which,btn){
   const box=document.getElementById("adminContent");
-  box.innerHTML=`<div class="tabs"><button class="tab ${which==="dashboard"?"active":""}" onclick="adminTab(\'dashboard\')">ড্যাশবোর্ড</button><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab ${which==="categories"?"active":""}" onclick="adminTab('categories')">ক্যাটাগরি পরিচালনা</button><button class="tab" onclick="adminTab('settings')">স্টোর সেটিংস</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
+  box.innerHTML=`<div class="tabs"><button class="tab ${which==="dashboard"?"active":""}" onclick="adminTab(\'dashboard\')">ড্যাশবোর্ড</button><button class="tab ${which==="products"?"active":""}" onclick="adminTab('products')">পণ্য পরিচালনা</button><button class="tab ${which==="orders"?"active":""}" onclick="adminTab('orders')">অর্ডার তালিকা</button><button class="tab ${which==="categories"?"active":""}" onclick="adminTab('categories')">ক্যাটাগরি পরিচালনা</button><button class="tab" onclick="adminTab('settings')">স্টোর সেটিংস</button><button class="tab" onclick="adminTab('sponsors')">স্পন্সর বিজ্ঞাপন</button><button class="tab" onclick="adminTab('offers')">বিশেষ অফার</button><button class="tab" onclick="adminLogout()">লগআউট</button></div>`;
   if(which==="dashboard"){box.innerHTML+='<div id="adminDashboard"><p class="muted">ড্যাশবোর্ড লোড হচ্ছে...</p></div>';loadAdminDashboard();return}
   if(which==="orders"){box.innerHTML+='<div id="adminOrders"><p class="muted">অর্ডার লোড হচ্ছে...</p></div>';loadAdminOrders();return}
   if(which==="categories"){renderAdminCategories();return}
   if(which==="settings"){renderStoreSettings();return}
+  if(which==="sponsors"){renderSponsorAdmin();return}
+  if(which==="offers"){renderOfferAdmin();return}
   box.innerHTML+=`<h3>নতুন পণ্য যোগ করুন</h3><div class="field"><label>পণ্যের নাম</label><input id="pname" placeholder="Product name"></div><div class="field"><label>ব্র্যান্ড</label><input id="pbrand" placeholder="Brand name"></div><div class="field"><label>ক্যাটাগরি</label><select id="pcat"></select></div><div class="field"><label>বাংলাদেশি দাম (BDT)</label><input id="pbd" type="number" min="0"></div><div class="field"><label>ডিসকাউন্ট (%)</label><input id="pdiscount" type="number" min="0" max="100" value="0"></div><div class="field"><label>স্টক (কতটি আছে)</label><input id="pstock" type="number" min="0" value="0"></div><div class="field"><label>সাইজ (কমা দিয়ে লিখুন, যেমন S, M, L, XL)</label><input id="psizes" placeholder="S, M, L, XL"></div><div class="field"><label>কালার (কমা দিয়ে লিখুন)</label><input id="pcolors" placeholder="কালো, সাদা, নীল"></div><div class="field"><label>পণ্যের বিবরণ</label><textarea id="pdesc" rows="3" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></div><div class="field"><label>পণ্যের ছবি (মোবাইল Gallery থেকে)</label><input id="pimg" type="file" accept="image/*" multiple></div><p class="muted">একটি পণ্যের জন্য সর্বোচ্চ ৬টি ছবি · প্রতিটি সর্বোচ্চ ২০ MB</p><div class="field"><label>পণ্যের ভিডিও (ঐচ্ছিক)</label><input id="pvideo" type="file" accept="video/mp4,video/webm,video/quicktime"></div><p class="muted">১টি ভিডিও · MP4 / WEBM / MOV · সর্বোচ্চ ৫০ MB</p><button class="full" onclick="addProduct()">পণ্য সংরক্ষণ করুন</button><h3 style="margin-top:25px">বর্তমান পণ্য</h3><div>${products.map(p=>`<div class="adminrow"><span>${p.name} · ৳${p.bd} · স্টক ${p.stock??0} · ${p.is_active===false?"লুকানো":"দেখানো"}</span><span><button onclick="editProduct(${p.id})">এডিট</button> <button onclick="toggleProduct(${p.id})">${p.is_active===false?"দেখান":"লুকান"}</button> <button onclick="deleteProduct(${p.id})">ডিলিট</button></span></div>`).join("")||'<p class="muted">এখনো কোনো পণ্য নেই।</p>'}</div>`;
   renderCategoryControls();
 }
+
+
+async function promoUpload(file,kind){
+ if(!file)return null;const video=file.type.startsWith("video/");
+ if(!video&&!file.type.startsWith("image/"))throw new Error("ছবি অথবা ভিডিও নির্বাচন করুন।");
+ if(file.size>(video?50:20)*1024*1024)throw new Error("ফাইলের সাইজ সীমার বেশি।");
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+ const path=adminUser.id+"/promos/"+kind+"-"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+ const u=await db.storage.from("product-images").upload(path,file,{contentType:file.type,upsert:false});if(u.error)throw u.error;
+ return db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+}
+function promoMedia(url,type){if(!url)return "";return type==="video"?'<video controls playsinline preload="metadata" src="'+escHtml(url)+'"></video>':'<img loading="lazy" src="'+escHtml(url)+'" alt="প্রচারণা">'}
+async function loadPublicPromos(){
+ const pair=await Promise.all([db.from("sponsored_ads").select("*").eq("is_active",true).order("sort_order"),db.from("offer_campaigns").select("*").eq("is_active",true).order("sort_order")]);
+ const ads=pair[0].data||[],offers=pair[1].data||[];
+ if(pair[0].error)console.warn("Sponsor:",pair[0].error.message);
+ if(pair[1].error)console.warn("Offers:",pair[1].error.message);
+ const ss=document.getElementById("jpSponsorSection"),sl=document.getElementById("jpSponsorList");
+ if(ss&&sl&&ads.length){sl.innerHTML=ads.map(a=>'<a class="jp-promo-card" href="'+escHtml(a.target_url||"#shop")+'" target="'+(a.target_url?"_blank":"_self")+'" rel="noopener">'+promoMedia(a.video_url||a.image_url||a.media_url,a.media_type||((a.video_url&&!a.image_url)?"video":"image"))+'<strong>'+escHtml(a.title||"স্পন্সর")+'</strong></a>').join("");ss.style.display="block"}
+ const os=document.getElementById("jpOfferSection"),ol=document.getElementById("jpOfferList");
+ if(os&&ol&&offers.length){ol.innerHTML=offers.map(o=>{const ids=Array.isArray(o.product_ids)?o.product_ids.map(String):[];const names=products.filter(p=>ids.includes(String(p.id))&&p.is_active!==false).map(p=>p.name);return '<a class="jp-promo-card" href="#shop">'+promoMedia(o.media_url,o.media_type)+'<strong>'+escHtml(o.title||"বিশেষ অফার")+' · '+Number(o.discount_percent||0)+'% ছাড়</strong><small style="display:block;padding:0 13px 12px;color:#64748b">'+escHtml(names.slice(0,4).join(" · "))+'</small></a>'}).join("");os.style.display="block"}
+}
+function renderSponsorAdmin(){
+ const b=document.getElementById("adminContent");
+ b.innerHTML+='<h3>স্পন্সর বিজ্ঞাপন যোগ করুন</h3><p class="muted">কোম্পানির ছবি বা ভিডিও, শিরোনাম ও বিজ্ঞাপনের লিংক দিন।</p><div class="field"><label>শিরোনাম / কোম্পানির নাম</label><input id="spTitle"></div><div class="field"><label>ছবি অথবা ভিডিও</label><input id="spMedia" type="file" accept="image/*,video/*"></div><div class="field"><label>ক্লিক করলে যে লিংক খুলবে (ঐচ্ছিক)</label><input id="spLink" type="url" placeholder="https://"></div><button class="full" onclick="saveSponsorAd()">স্পন্সর বিজ্ঞাপন সংরক্ষণ</button><h3>বর্তমান বিজ্ঞাপন</h3><div id="sponsorAdminList">লোড হচ্ছে...</div>';loadSponsorAdminList();
+}
+async function loadSponsorAdminList(){const h=document.getElementById("sponsorAdminList");if(!h)return;const r=await db.from("sponsored_ads").select("*").order("sort_order");if(r.error){h.textContent="লোড হয়নি: "+r.error.message;return}h.innerHTML=(r.data||[]).map(a=>'<div class="adminrow"><span>'+escHtml(a.title)+' · '+(a.is_active?"চালু":"বন্ধ")+'</span><span><button onclick="toggleSponsorAd('+Number(a.id)+','+(!a.is_active)+')">'+(a.is_active?"বন্ধ":"চালু")+'</button> <button onclick="deleteSponsorAd('+Number(a.id)+')">মুছুন</button></span></div>').join("")||'<p class="muted">কোনো বিজ্ঞাপন নেই।</p>'}
+async function saveSponsorAd(){
+ const title=document.getElementById("spTitle").value.trim(),file=document.getElementById("spMedia").files[0],link=document.getElementById("spLink").value.trim();
+ if(!title||!file)return alert("শিরোনাম ও ছবি/ভিডিও নির্বাচন করুন।");if(link&&!(link.startsWith("https://")||link.startsWith("http://")))return alert("সঠিক ওয়েব লিংক দিন।");
+ const b=document.querySelector("#adminContent button.full");if(b){b.disabled=true;b.textContent="সংরক্ষণ হচ্ছে..."}
+ try{const url=await promoUpload(file,"sponsor"),v=file.type.startsWith("video/");const row={title:title,target_url:link||null,is_active:true,sort_order:0,media_type:v?"video":"image",image_url:v?null:url,video_url:v?url:null};const q=await db.from("sponsored_ads").insert(row);if(q.error)throw q.error;alert("স্পন্সর বিজ্ঞাপন সংরক্ষণ হয়েছে।");renderSponsorAdmin();loadPublicPromos()}catch(e){alert("সংরক্ষণ হয়নি: "+e.message)}finally{if(b){b.disabled=false;b.textContent="স্পন্সর বিজ্ঞাপন সংরক্ষণ"}}
+}
+async function toggleSponsorAd(id,on){const r=await db.from("sponsored_ads").update({is_active:on}).eq("id",id);if(r.error)return alert(r.error.message);loadSponsorAdminList();loadPublicPromos()}
+async function deleteSponsorAd(id){if(!confirm("বিজ্ঞাপনটি মুছবেন?"))return;const r=await db.from("sponsored_ads").delete().eq("id",id);if(r.error)return alert(r.error.message);loadSponsorAdminList();loadPublicPromos()}
+function renderOfferAdmin(){
+ const b=document.getElementById("adminContent"),choices=products.filter(p=>p.is_active!==false).map(p=>'<label style="display:block;padding:7px;border-bottom:1px solid #f5d5e5"><input type="checkbox" class="offerProductChoice" value="'+escHtml(p.id)+'"> '+escHtml(p.name)+' · '+fmt(p.bd)+'</label>').join("");
+ b.innerHTML+='<h3>বিশেষ অফার তৈরি করুন</h3><p class="muted">একটি অফারে একাধিক পণ্য বেছে নিতে পারবেন। এটি প্রচারণার ছাড় দেখাবে; পণ্যের সংরক্ষিত দাম বদলাবে না।</p><div class="field"><label>অফারের শিরোনাম</label><input id="ofTitle"></div><div class="field"><label>ছাড় (%)</label><input id="ofDiscount" type="number" min="1" max="100" value="10"></div><div class="field"><label>প্রচারণার ছবি/ভিডিও (ঐচ্ছিক)</label><input id="ofMedia" type="file" accept="image/*,video/*"></div><div class="field"><label>অফারের পণ্য নির্বাচন করুন</label><div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px">'+(choices||"আগে পণ্য যোগ করুন।")+'</div></div><button class="full" onclick="saveOfferCampaign()">বিশেষ অফার সংরক্ষণ</button><h3>বর্তমান অফার</h3><div id="offerAdminList">লোড হচ্ছে...</div>';loadOfferAdminList();
+}
+async function loadOfferAdminList(){const h=document.getElementById("offerAdminList");if(!h)return;const r=await db.from("offer_campaigns").select("*").order("sort_order");if(r.error){h.textContent="লোড হয়নি: "+r.error.message;return}h.innerHTML=(r.data||[]).map(o=>'<div class="adminrow"><span>'+escHtml(o.title)+' · '+Number(o.discount_percent)+'% · '+(o.is_active?"চালু":"বন্ধ")+'</span><span><button onclick="toggleOfferCampaign('+Number(o.id)+','+(!o.is_active)+')">'+(o.is_active?"বন্ধ":"চালু")+'</button> <button onclick="deleteOfferCampaign('+Number(o.id)+')">মুছুন</button></span></div>').join("")||'<p class="muted">কোনো অফার নেই।</p>'}
+async function saveOfferCampaign(){
+ const title=document.getElementById("ofTitle").value.trim(),discount=Number(document.getElementById("ofDiscount").value),ids=Array.from(document.querySelectorAll(".offerProductChoice:checked")).map(x=>x.value),file=document.getElementById("ofMedia").files[0];
+ if(!title||!Number.isInteger(discount)||discount<1||discount>100||!ids.length)return alert("শিরোনাম, ১–১০০% ছাড় এবং অন্তত একটি পণ্য নির্বাচন করুন।");
+ const b=document.querySelector("#adminContent button.full");if(b){b.disabled=true;b.textContent="সংরক্ষণ হচ্ছে..."}
+ try{let media=null,type="image";if(file){media=await promoUpload(file,"offer");type=file.type.startsWith("video/")?"video":"image"}const q=await db.from("offer_campaigns").insert({title:title,discount_percent:discount,product_ids:ids,media_url:media,media_type:type,is_active:true,sort_order:0});if(q.error)throw q.error;alert("বিশেষ অফার সংরক্ষণ হয়েছে।");renderOfferAdmin();loadPublicPromos()}catch(e){alert("অফার সংরক্ষণ হয়নি: "+e.message)}finally{if(b){b.disabled=false;b.textContent="বিশেষ অফার সংরক্ষণ"}}
+}
+async function toggleOfferCampaign(id,on){const r=await db.from("offer_campaigns").update({is_active:on}).eq("id",id);if(r.error)return alert(r.error.message);loadOfferAdminList();loadPublicPromos()}
+async function deleteOfferCampaign(id){if(!confirm("অফারটি মুছবেন?"))return;const r=await db.from("offer_campaigns").delete().eq("id",id);if(r.error)return alert(r.error.message);loadOfferAdminList();loadPublicPromos()}
 
 let currentStoreSettings={logo_url:"",profile_image_url:"",hero_banner_url:""};
 async function loadStoreSettings(){const {data,error}=await db.from("store_settings").select("*").eq("id",1).maybeSingle();if(error){console.warn(error.message);return}if(data){currentStoreSettings=data;applyStoreBranding()}}
@@ -706,6 +756,6 @@ async function deleteProduct(id){
 }
 renderCategoryControls();
 document.getElementById("search").addEventListener("input",render);
-country="BD";saveCart();(async()=>{await loadStoreSettings();await loadCategories();await loadProducts()})();
+country="BD";saveCart();(async()=>{await loadStoreSettings();await loadCategories();await loadProducts();await loadPublicPromos()})();
 const adminButton=document.getElementById("adminPanelButton");if(adminButton)adminButton.addEventListener("click",function(event){event.preventDefault();openAdmin();});
 </script></body></html>
