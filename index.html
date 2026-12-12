@@ -815,7 +815,7 @@ async function updateOrder(id){
   if(isBkash&&requiresPaid&&payment_status!=="Paid"){
     return alert("বিকাশের পেমেন্ট আগে যাচাই করে Paid নির্বাচন করুন। পেমেন্ট Paid না হলে অর্ডার Confirm করা যাবে না।");
   }
-  if(isBkash&&payment_status==="Paid"&&!/TxID:\s*(?!নেই)[^\\n]+/i.test(paymentLine)){
+  if(isBkash&&payment_status==="Paid"&&!/TxID:\s*(?!নেই)[^\n]+/i.test(paymentLine)){
     return alert("Transaction ID পাওয়া যায়নি। আগে কাস্টমারের Transaction ID যাচাই করুন।");
   }
   const {error}=await db.from("orders").update({status,payment_status}).eq("id",id);
